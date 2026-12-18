@@ -51,7 +51,7 @@ Separate upstream capacity from user allowances, and choose model and API-key ca
 | Topic | Jump to |
 | --- | --- |
 | Traffic and capacity | [Tokens](model-api-metrics.md#2-tokens-are-units-of-model-input-and-output) · [RPM](model-api-metrics.md#3-traffic-allowances-and-concurrency) · [TPM](model-api-metrics.md#3-traffic-allowances-and-concurrency) · [Concurrency](model-api-metrics.md#3-traffic-allowances-and-concurrency) · [Throughput](model-api-metrics.md#3-traffic-allowances-and-concurrency) |
-| Response speed | [TTFT](model-api-metrics.md#4-response-speed-has-several-parts) · [Inter-token latency](model-api-metrics.md#4-response-speed-has-several-parts) · [End-to-end latency](model-api-metrics.md#4-response-speed-has-several-parts) |
+| Response speed | [TTFT](model-api-metrics.md#4-response-speed-has-several-parts) · [TPOT](model-api-metrics.md#4-response-speed-has-several-parts) · [Inter-token latency](model-api-metrics.md#4-response-speed-has-several-parts) · [End-to-end latency](model-api-metrics.md#4-response-speed-has-several-parts) |
 | Reading results | [Average](model-api-metrics.md#6-look-beyond-averages) · [p50](model-api-metrics.md#6-look-beyond-averages) · [p95](model-api-metrics.md#6-look-beyond-averages) |
 | Rate-limit scopes | [Upstream quotas](rate-limit-scopes.md#3-learn-upstream-limits-do-not-assume-them) · [User limits](rate-limit-scopes.md#5-give-each-user-a-shared-allowance) · [Per-model caps](rate-limit-scopes.md#5-give-each-user-a-shared-allowance) |
 

@@ -46,18 +46,17 @@ For enforcement scopes and shared quotas, see [rate-limit design](rate-limit-sco
 
 ## 4. Response speed has several parts
 
-| Metric | Meaning | PM interpretation |
+Two responses can stream at the same pace but finish at different times because one is longer. For a streamed request, measure the initial wait, the pace after the first token, and the total wait separately.
+
+| Metric | How to measure it for one response | PM interpretation |
 | --- | --- | --- |
-| TTFT: time to first token | Elapsed time from a defined request start to the first output token. | How long does the user wait before output begins? |
-| Inter-token latency | Time between successive output tokens. | Does output arrive smoothly or pause? |
-| Output generation rate | Output tokens divided by a defined generation interval. | How quickly does output arrive once generation starts? |
-| End-to-end latency | Elapsed time from request start to response completion. | How long until the complete result is available? |
+| TTFT: time to first token | Time from request start to the first output token. | How long until output starts? |
+| TPOT: time per output token | Time from the first to the last output token, divided by the number of tokens after the first. | How much time does each additional token take on average? |
+| End-to-end latency | Time from request start to response completion, including TTFT. | How long until the complete result is available? |
 
-**Watch out for:**
+**TPOT and average generation speed describe the same pace.** For the same response and interval, TPOT in milliseconds per token is 1,000 divided by the generation speed in tokens per second. Both require at least two output tokens.
 
-- **Headers or empty streaming events:** they are not output tokens. For user experience, also measure time to first visible content.
-- **Average generation speed:** a good average can hide pauses between tokens.
-- **Streaming chunks:** one chunk can contain several tokens. Chunk timing is not exact token timing.
+Check the interval before converting. For example, [NVIDIA's benchmarking guide](https://docs.nvidia.com/nim/benchmarking/llm/metrics) includes the initial wait in its per-user tokens per second, so that rate is not the reciprocal of TPOT.
 
 ### An illustrative request timeline
 
@@ -69,10 +68,12 @@ Suppose a client sends a request at 0 seconds, receives the first token at 1 sec
 | --- | --- |
 | Client-observed TTFT | 1 second. |
 | Client-observed end-to-end latency | 5 seconds. |
-| Average time per subsequent output token | 4 seconds divided by 100 intervals: 40 milliseconds. |
-| Average subsequent-token rate | 100 tokens over 4 seconds: 25 tokens per second. |
+| TPOT | 4,000 milliseconds divided by 100: 40 milliseconds per token. |
+| Average generation speed | 100 tokens over 4 seconds: 25 tokens per second. |
 
-This assumes token-level timing is available. It describes one request, not typical API performance.
+At the same pace, 500 tokens after the first would take 20 seconds. Add the 1-second TTFT and the last token would arrive at 21 seconds. To compare total wait across routes, group responses by output length.
+
+**Did the stream pause?** TPOT can hide a long gap. With token-level timestamps, inspect the time between successive tokens (inter-token latency). If the API streams several tokens per chunk, measure gaps between visible updates instead. Headers and empty events do not count as visible output.
 
 ## 5. Name the measurement boundary
 
